@@ -1,27 +1,16 @@
 {
-  "name": "net-watch-server",
-  "version": "0.0.1",
-  "description": "Network Quality Monitoring",
-  "main": "index.js",
-  "scripts": {
-    "serve": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/androidmumo/net-watch.git"
-  },
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/androidmumo/net-watch/issues"
-  },
-  "homepage": "https://github.com/androidmumo/net-watch#readme",
-  "dependencies": {
-    "cors": "^2.8.5",
-    "dayjs": "^1.11.7",
-    "express": "^4.18.2",
-    "ping": "^0.4.4",
-    "sqlite3": "^5.1.6"
-  }
+	"name": "net-watch-server",
+	"version": "1.1.0",
+	"description": "内网网络质量监控（零依赖 Node 服务）",
+	"type": "module",
+	"main": "index.js",
+	"scripts": {
+		"start": "node index.js",
+		"dev": "node --watch index.js"
+	},
+	"engines": {
+		"node": ">=22.5"
+	},
+	"dependencies": {},
+	"license": "MIT"
 }

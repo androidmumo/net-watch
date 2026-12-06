@@ -1,19 +1,21 @@
 {
   "name": "net-watch",
-  "version": "0.0.1",
-  "description": "Network Quality Monitoring",
+  "version": "1.1.0",
+  "description": "家庭网络质量监控（零依赖 Node 服务 + Vue 3 前端）",
+  "type": "module",
   "scripts": {
-    "docker-build": "cd client && pnpm build && pnpm copy-dist && cd .. && docker build . -t androidmumo/net-watch",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server/index.js",
+    "dev:server": "PORT=8123 node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client ci && npm --prefix client run build",
+    "docker:build": "docker build . -t androidmumo/net-watch:local"
+  },
+  "engines": {
+    "node": ">=22.5"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/androidmumo/net-watch.git"
   },
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/androidmumo/net-watch/issues"
-  },
-  "homepage": "https://github.com/androidmumo/net-watch#readme"
+  "license": "MIT"
 }

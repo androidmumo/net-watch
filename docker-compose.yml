@@ -1,0 +1,29 @@
+services:
+  net-watch:
+    image: androidmumo/net-watch:latest
+    container_name: net-watch
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      TZ: Asia/Shanghai
+      # 告警推给 Hermes Agent（也可在网页设置页里填）
+      # NOTIFY_HERMES_URL: http://192.168.2.2:8644/webhooks/net-watch
+      # NOTIFY_HERMES_SECRET: 与 hermes webhook 路由一致的密钥
+      # DASHBOARD_URL: http://192.168.2.100:8000
+    volumes:
+      # 数据库 + config.json 全在这里，删容器不丢数据
+      - ./data:/app/data
+    # ICMP 探测需要原始套接字（root 下已满足；非 root 用户需此项）
+    cap_add:
+      - NET_RAW
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

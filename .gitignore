@@ -1,13 +1,16 @@
 node_modules/
 .env
 .env.test
-client/dist
+
+# 前端构建产物（vite 直接输出到 server/public）
+client/dist/
+server/public/
+
+# 运行数据（数据库 + 配置 + 日志）
+server/data/
+*.db
+*.db-wal
+*.db-shm
 
 # Logs
 *.log
-
-# 数据库文件
-server/db/*.db
-
-# 配置文件
-server/config/config.json
