@@ -1,6 +1,6 @@
 {
 	"name": "net-watch-server",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"description": "内网网络质量监控（零依赖 Node 服务）",
 	"type": "module",
 	"main": "index.js",

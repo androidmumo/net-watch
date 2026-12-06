@@ -284,7 +284,7 @@ export class Monitor {
 	// ---------- 通知 ----------
 	async pushAlert(target, rt, { kind, severity, metrics, incident }) {
 		try {
-			const results = await this.notifier.pushAlert({
+			const { failures } = await this.notifier.pushAlert({
 				kind,
 				severity,
 				target,
@@ -296,7 +296,7 @@ export class Monitor {
 				dashboardUrl: this.dashboardUrl(),
 				extra: { hostname: process.env.HOSTNAME || '', uptimeSec: Math.round((Date.now() - this.startedAt) / 1000) },
 			});
-			logErr(...results.filter((r) => r && r.ok === false).map((r) => `${r.channel} 发送失败：${r.message}`));
+			if (failures.length) logErr(...failures.map((r) => `${r.channel} 发送失败：${r.message}`));
 		} catch (err) {
 			logErr('推送通知异常：', err.message);
 		}

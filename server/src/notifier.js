@@ -164,6 +164,9 @@ export class Notifier {
 
 	async pushAlert(args) {
 		const payload = buildAlertPayload(args);
-		return { payload, results: await this.send(payload) };
+		const results = await this.send(payload);
+		// 失败通道单独回给调用方：pushAlert 的返回值是对象，调用方别再对整体调数组方法
+		const failures = results.filter((r) => r && r.ok === false);
+		return { payload, results, failures };
 	}
 }
