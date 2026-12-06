@@ -380,7 +380,8 @@ export class Monitor {
 				spark: rt ? rt.samples.filter((s) => s.ts >= sparkSince) : [],
 			};
 		});
-		const openIncidents = this.store.listIncidents({ limit: 20, onlyOpen: true });
+		// 首页只展示「未恢复且未确认」的事件：确认过的就从首页消失（历史仍留在告警事件页）
+		const openIncidents = this.store.listIncidents({ limit: 20, onlyOpen: true, ackFilter: false });
 		const sinceDay = now - 24 * 60 * 60 * 1000;
 		return {
 			version: this.version,
@@ -496,6 +497,13 @@ export class Monitor {
 	}
 
 	// 目标增删改后由 API 触发
+	// 事件被删/被批量清理后，运行时不要再指向已经不存在的 incident
+	afterIncidentsPurge() {
+		for (const rt of this.runtime.values()) {
+			if (rt.incidentId && !this.store.getIncident(rt.incidentId)) rt.incidentId = null;
+		}
+	}
+
 	afterTargetChange() {
 		this.reload();
 		this.refreshSummary();

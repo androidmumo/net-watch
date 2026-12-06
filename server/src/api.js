@@ -183,13 +183,38 @@ export function createServer({ monitor, store, settings, version, publicDir }) {
 			ackFilter: status === 'acked' ? true : status === 'unacked' ? false : null,
 			fromTs: rangeMs ? Date.now() - rangeMs : 0,
 		});
-		return sendJson(res, 200, { incidents, count: incidents.length, open: store.countIncidents({ onlyOpen: true }) });
+		return sendJson(res, 200, {
+			incidents,
+			count: incidents.length,
+			open: store.countIncidents({ onlyOpen: true }),
+			unacked: store.countIncidents({ onlyOpen: true, ackFilter: false }),
+		});
 	});
 
 	on('POST', '/api/incidents/:id/ack', async (req, res, params) => {
 		const inc = store.getIncident(params.id);
 		if (!inc) return sendJson(res, 404, { error: '事件不存在' });
 		return sendJson(res, 200, store.ackIncident(params.id));
+	});
+
+	// 彻底删除一条事件
+	on('DELETE', '/api/incidents/:id', async (req, res, params) => {
+		const inc = store.getIncident(params.id);
+		if (!inc) return sendJson(res, 404, { error: '事件不存在' });
+		const removed = store.deleteIncident(params.id);
+		monitor.afterIncidentsPurge();
+		log(`删除事件 ${inc.targetName}(${inc.kind})`);
+		return sendJson(res, 200, { ok: true, removed });
+	});
+
+	// 批量清理：mode = acked(默认，只删已确认) | closed(只删已恢复) | all(全删)
+	on('POST', '/api/incidents/clear', async (req, res, params, body) => {
+		const mode = String(body?.mode || 'acked');
+		if (!['acked', 'closed', 'all'].includes(mode)) return sendJson(res, 400, { error: 'mode 只能是 acked / closed / all' });
+		const removed = store.clearIncidents({ mode });
+		monitor.afterIncidentsPurge();
+		log(`清理事件：mode=${mode}，删除 ${removed} 条`);
+		return sendJson(res, 200, { ok: true, mode, removed });
 	});
 
 	on('GET', '/api/settings', () => settings.masked());

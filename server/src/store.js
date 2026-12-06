@@ -385,7 +385,7 @@ export class Store {
 		return this.db.prepare(sql).all(...args, Math.min(Math.max(limit, 1), 500)).map(rowToIncident);
 	}
 
-	countIncidents({ fromTs = 0, onlyOpen = false } = {}) {
+	countIncidents({ fromTs = 0, onlyOpen = false, ackFilter = null } = {}) {
 		const where = [];
 		const args = [];
 		if (fromTs) {
@@ -393,6 +393,8 @@ export class Store {
 			args.push(fromTs);
 		}
 		if (onlyOpen) where.push('ended_at IS NULL');
+		if (ackFilter === true) where.push('ack = 1');
+		if (ackFilter === false) where.push('ack = 0');
 		const row = this.db.prepare(`SELECT COUNT(*) AS c FROM incidents ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`).get(...args);
 		return Number(row.c);
 	}
@@ -400,6 +402,18 @@ export class Store {
 	ackIncident(id) {
 		this.db.prepare('UPDATE incidents SET ack = 1 WHERE id = ?').run(id);
 		return this.getIncident(id);
+	}
+
+	// 彻底删掉一条事件（前端「删除」按钮用）
+	deleteIncident(id) {
+		return Number(this.db.prepare('DELETE FROM incidents WHERE id = ?').run(id).changes || 0);
+	}
+
+	// 批量清理：mode = acked(只删已确认) | closed(只删已恢复) | all(全删)
+	clearIncidents({ mode = 'acked' } = {}) {
+		const where = { acked: 'ack = 1', closed: 'ended_at IS NOT NULL', all: '1 = 1' }[mode];
+		if (!where) return 0;
+		return Number(this.db.prepare(`DELETE FROM incidents WHERE ${where}`).run().changes || 0);
 	}
 
 	deleteIncidentsBefore(ts) {

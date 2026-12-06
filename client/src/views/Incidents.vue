@@ -44,7 +44,33 @@ async function ack(inc) {
 	try {
 		await api.ackIncident(inc.id);
 		inc.ack = true;
-		toast('已标记确认', 'ok');
+		toast('已标记确认，已从首页移除', 'ok');
+	} catch (err) {
+		toast(err.message, 'error');
+	}
+}
+
+async function remove(inc) {
+	if (!window.confirm(`彻底删除「${inc.targetName}」这条告警？删了就找不回来了。`)) return;
+	try {
+		await api.deleteIncident(inc.id);
+		items.value = items.value.filter((x) => x.id !== inc.id);
+		toast('已删除', 'ok');
+	} catch (err) {
+		toast(err.message, 'error');
+	}
+}
+
+const ackedCount = computed(() => items.value.filter((x) => x.ack).length);
+const closedCount = computed(() => items.value.filter((x) => x.endedAt).length);
+
+async function clear(mode) {
+	const label = { acked: '所有已确认的告警', closed: '所有已恢复的告警', all: '全部告警（含未恢复）' }[mode];
+	if (!window.confirm(`确定彻底删除${label}？删了就找不回来了。`)) return;
+	try {
+		const res = await api.clearIncidents(mode);
+		toast(`已清理 ${res.removed} 条`, 'ok');
+		await load();
 	} catch (err) {
 		toast(err.message, 'error');
 	}
@@ -110,7 +136,12 @@ onMounted(load);
 					{{ o.label }}
 				</button>
 			</div>
-			<button class="btn" style="margin-left: auto" :disabled="loading" @click="load">
+			<div class="filter-group" style="margin-left: auto">
+				<button class="btn" :disabled="loading || !ackedCount" @click="clear('acked')">清理已确认{{ ackedCount ? `（${ackedCount}）` : '' }}</button>
+				<button class="btn" :disabled="loading || !closedCount" @click="clear('closed')">清理已恢复{{ closedCount ? `（${closedCount}）` : '' }}</button>
+				<button class="btn btn-danger" :disabled="loading" @click="clear('all')">清空全部</button>
+			</div>
+			<button class="btn" :disabled="loading" @click="load">
 				<span v-if="loading" class="spin"></span> 刷新
 			</button>
 		</div>
@@ -150,7 +181,10 @@ onMounted(load);
 							<span v-if="inc.detail?.closedBy === 'config-change'" class="muted">（配置变更后关闭）</span>
 						</div>
 					</div>
-					<button v-if="!inc.ack" class="btn" @click.stop="ack(inc)">标记确认</button>
+					<div class="inc-actions">
+						<button v-if="!inc.ack" class="btn" @click.stop="ack(inc)">标记确认</button>
+						<button class="btn btn-danger" @click.stop="remove(inc)">删除</button>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -291,5 +325,12 @@ onMounted(load);
 .inc .btn {
 	font-size: 12px;
 	padding: 6px 11px;
+}
+
+.inc-actions {
+	display: flex;
+	gap: 8px;
+	flex-shrink: 0;
+	align-items: center;
 }
 </style>

@@ -77,7 +77,7 @@ const probeRate = computed(() => {
 		<div v-if="openIncidents.length" class="alert-strip card">
 			<div class="alert-head">
 				<span class="pulse"></span>
-				当前有 {{ openIncidents.length }} 条未恢复事件
+				当前有 {{ openIncidents.length }} 条未处理事件（确认或删除后不再显示在首页）
 			</div>
 			<div class="alert-list">
 				<button

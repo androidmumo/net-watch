@@ -37,6 +37,8 @@ export const api = {
 		return request(`/api/incidents${qs ? '?' + qs : ''}`);
 	},
 	ackIncident: (id) => request(`/api/incidents/${id}/ack`, { method: 'POST' }),
+	deleteIncident: (id) => request(`/api/incidents/${id}`, { method: 'DELETE' }),
+	clearIncidents: (mode = 'acked') => request('/api/incidents/clear', { method: 'POST', body: { mode } }),
 
 	settings: () => request('/api/settings'),
 	saveSettings: (patch) => request('/api/settings', { method: 'PATCH', body: patch }),
