@@ -404,6 +404,15 @@ export class Store {
 		return this.getIncident(id);
 	}
 
+	// 目标被删除后，它名下还没结束的事件永远不会再恢复 → 直接以 closedBy 关掉
+	closeOrphanIncidents(ts) {
+		return Number(
+			this.db
+				.prepare('UPDATE incidents SET ended_at = ? WHERE ended_at IS NULL AND target_id NOT IN (SELECT id FROM targets)')
+				.run(ts).changes || 0,
+		);
+	}
+
 	// 彻底删掉一条事件（前端「删除」按钮用）
 	deleteIncident(id) {
 		return Number(this.db.prepare('DELETE FROM incidents WHERE id = ?').run(id).changes || 0);

@@ -505,6 +505,9 @@ export class Monitor {
 	}
 
 	afterTargetChange() {
+		// 目标被删掉时，它名下未结束的事件再也不会恢复，顺手关掉（否则首页会一直挂着幽灵告警）
+		const closed = this.store.closeOrphanIncidents(Date.now());
+		if (closed) log(`关闭 ${closed} 条随目标删除而失效的事件`);
 		this.reload();
 		this.refreshSummary();
 	}
